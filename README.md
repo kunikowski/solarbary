@@ -6,6 +6,8 @@ Saturn pull so hard that this point is often outside the Sun.
 
 solarbary shows where it is at any date, and which planet is pulling how much.
 
+**[Try it in your browser](https://kunikowski.github.io/solarbary/)** (about 10 MB, works on a phone too)
+
 ![The Sun moving around the barycentre, with each planet's pull as an arrow](docs/desktop-sun.png)
 
 *24 December 2026: the barycentre (+) is 45,000 km above the Sun's surface.
