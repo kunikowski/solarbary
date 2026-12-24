@@ -7,6 +7,7 @@ Saturn pull so hard that this point is often outside the Sun.
 solarbary shows where it is at any date, and which planet is pulling how much.
 
 **[Try it in your browser](https://kunikowski.github.io/solarbary/)** (about 10 MB, works on a phone too)
+or [download the Android app](https://github.com/kunikowski/solarbary/releases/latest).
 
 ![The Sun moving around the barycentre, with each planet's pull as an arrow](docs/desktop-sun.png)
 
