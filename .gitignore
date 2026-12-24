@@ -1,0 +1,10 @@
+__pycache__/
+.cache*
+# made by android/build.sh and tools/make_android_assets.py
+android/build/
+android/app/assets/data/
+*.apk
+*.idsig
+# signing keys never belong in a repository
+*.keystore
+*.jks

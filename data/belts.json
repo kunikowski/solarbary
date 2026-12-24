@@ -1,0 +1,1 @@
+{"source":"JPL SBDB Query API, osculating elements","fetched":"2026-12-20","groups":[{"name":"main belt","count":5000,"of":1500553},{"name":"Jupiter trojans","count":1500,"of":16994},{"name":"centaurs","count":1000,"of":1174},{"name":"Kuiper belt","count":5999,"of":9250},{"name":"near-Earth","count":800,"of":43481}],"record":["group","a","e","i","om","w","M","epoch_jd"]}

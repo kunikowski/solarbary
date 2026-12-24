@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Solarbary</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0f1a; color: #dfe6f0;
+    font: 14px system-ui, sans-serif; overflow: hidden; user-select: none; }
+  #app { display: flex; flex-direction: column; height: 100%; }
+  /* buttons wrap onto a 2nd row on narrow (portrait) screens instead of hiding off the edge */
+  .bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #121829;
+    flex-wrap: wrap; }
+  .bar .grow { flex: 1 0 0; }
+  @media (max-width: 600px) {          /* portrait: date, Live, ⚙ on top; ◀ step ▶ Play below */
+    .bar .grow { flex-basis: 100%; height: 0; }
+    #stepSel { flex: 1; }
+  }
+  button, select, input { font: inherit; color: #dfe6f0; background: #1f2840; border: 1px solid #33405f;
+    border-radius: 8px; padding: 7px 10px; min-height: 38px; }
+  button.on { background: #3a5a9a; border-color: #6d8fd6; }
+  button:active { background: #2c3a5e; }
+  #date { font-variant-numeric: tabular-nums; white-space: nowrap; padding: 7px 8px; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #ov { pointer-events: none; }
+  #zoomBtns { position: absolute; right: 8px; bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  #zoomBtns button { width: 46px; height: 46px; font-size: 22px; padding: 0; opacity: .85; }
+  #info { padding: 6px 10px; background: #0f1424; font-size: 12.5px; min-height: 36px; max-height: 30vh;
+    overflow-y: auto; white-space: pre-wrap; color: #c9d3e6; }
+  #tabs { display: flex; background: #121829; }   /* system-bar gap: done natively (MainActivity) */
+  #tabs button { flex: 1; border: 0; border-radius: 0; background: transparent; font-size: 12.5px;
+    padding: 10px 2px; min-height: 48px; color: #8b97b3; }
+  #tabs button.on { color: #ffd23f; box-shadow: inset 0 3px 0 #ffd23f; }
+  #table { position: absolute; inset: 0; overflow: auto; padding: 6px; display: none; background: #0b0f1a; }
+  table { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid #1f2840; text-align: right; white-space: nowrap; }
+  th { position: sticky; top: 0; background: #121829; color: #8b97b3; }
+  td:first-child, th:first-child { text-align: left; position: sticky; left: 0; background: #0b0f1a; }
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 75%; overflow-y: auto; background: #121829f2;
+    border-top: 2px solid #33405f; padding: 10px 12px 16px; display: none; z-index: 5; }
+  #panel h3 { margin: 12px 0 6px; font-size: 13px; color: #8b97b3; font-weight: 600; }
+  #panel label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 4px 0; min-height: 34px; }
+  #panel input[type=checkbox] { width: 22px; height: 22px; min-height: 0; }
+  #panel select, #panel input[type=text], #panel input[type=number] { width: 100%; margin: 3px 0; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #0b0f1a; color: #ffd23f; font-size: 18px; z-index: 9; }
+  #dateEdit { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 8; }
+  #dateEdit div { background: #121829; padding: 16px; border-radius: 12px; width: 88%; }
+</style>
+</head>
+<body>
+<div id="loading">Loading the Solar System…</div>
+<div id="app">
+  <div class="bar">
+    <button id="date">—</button>
+    <button id="live">Live</button>
+    <button id="opts">⚙</button>
+    <span class="grow"></span>
+    <button id="back">◀</button>
+    <select id="stepSel">
+      <option value="1min">1 min</option><option value="15min">15 min</option><option value="h">1 hour</option><option value="6h">6 hours</option><option value="d">1 day</option><option value="10d" selected>10 days</option>
+      <option value="m">1 month</option><option value="y">1 year</option>
+    </select>
+    <button id="fwd">▶</button>
+    <button id="play">▶ Play</button>
+  </div>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="table"></div>
+    <div id="zoomBtns"><button id="zin">+</button><button id="zout">−</button></div>
+    <div id="panel"></div>
+  </div>
+  <div id="info"></div>
+  <div id="tabs">
+    <button data-t="orb">Orbits</button><button data-t="bar">Sun &amp; SSB</button>
+    <button data-t="tl">Timeline</button><button data-t="tab">Table</button>
+    <button data-t="uni">Universe</button>
+  </div>
+</div>
+<div id="dateEdit"><div>
+  <div style="margin-bottom:8px">Date and time (UTC)</div>
+  <input id="dateIn" type="datetime-local" step="60" style="width:100%">
+  <div class="row" style="margin-top:12px"><button id="dateNow">Now</button><button id="dateCancel">Cancel</button><button id="dateOk">Go</button></div>
+</div></div>
+<script src="astro.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
